@@ -1,10 +1,12 @@
-const { getCatalog, getTrainingPlans } = require('../../utils/api')
+const { getCatalog, getTrainingPlans, updateTrainingPlan } = require('../../utils/api')
+const { openWorkout, hasWorkout } = require('../../utils/workout')
 const { hydratePlanExercises } = require('../../utils/exercises')
 const { resolveMedia } = require('../../utils/media')
 const { shareAppMessage, shareTimeline, handleTimelineShare } = require('../../utils/share')
 
 Page({
   data: {
+    counts: Array.from({ length: 99 }, (_, index) => (index + 1) + ' 组'),
     plan: null,
     loading: true,
     loadFailed: false,
@@ -40,6 +42,7 @@ Page({
       }
 
       const hydrated = hydratePlanExercises(plan.exercises, catalog.exercises)
+      this.sourcePlan = plan
       const resolvedExercises = await resolveMedia(
         hydrated.filter(({ exercise }) => exercise).map(({ exercise }) => exercise)
       )
@@ -61,6 +64,8 @@ Page({
         plan: {
           id: plan.id,
           name: plan.name,
+          ongoing: hasWorkout(plan),
+          missing: items.some(item => item.missing),
           items,
           exerciseCount: items.length,
           totalSetCount: items.reduce((total, { setCount }) => total + setCount, 0)
@@ -80,7 +85,28 @@ Page({
 
   openExercise(event) {
     if (event.currentTarget.dataset.missing) return
+    this.shouldReload = true
     wx.navigateTo({ url: `/pages/exercise/detail?id=${encodeURIComponent(event.currentTarget.dataset.id)}` })
+  },
+
+  startWorkout() {
+    this.shouldReload = true
+    openWorkout(this.planId)
+  },
+
+  updateCount(event) {
+    const index = Number(event.currentTarget.dataset.index)
+    const exercises = this.sourcePlan.exercises.slice()
+    exercises[index] = { ...exercises[index], setCount: Number(event.detail.value) + 1 }
+    try {
+      this.sourcePlan = updateTrainingPlan(this.planId, { name: this.sourcePlan.name, exercises })
+      this.setData({
+        [`plan.items[${index}].setCount`]: exercises[index].setCount,
+        'plan.totalSetCount': exercises.reduce((sum, item) => sum + item.setCount, 0)
+      })
+    } catch (error) {
+      wx.showToast({ title: '组数保存失败，请重试', icon: 'none' })
+    }
   },
 
   onImageError(event) {

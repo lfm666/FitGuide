@@ -1,4 +1,4 @@
-const { exercises } = require('../data/exercises.json')
+const { exercises } = require('../data/exercises.js')
 const isMediaAddress = (value) => (
   typeof value === 'string' && (value.startsWith('cloud://') || /^https?:\/\//i.test(value))
 )

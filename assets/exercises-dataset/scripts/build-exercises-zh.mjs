@@ -1,15 +1,15 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { execFile } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
+import { localizeSteps } from './localize-steps.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourcePath = resolve(root, 'data/exercises.json')
 const outputPath = resolve(root, 'data/exercises-zh.json')
-const mediaBase = 'https://7072-prod-d4gi5hg2s057d6cfc-1466119943.tcb.qcloud.la/exercises-dataset/'
-const CATALOG_VERSION = 2
-const run = promisify(execFile)
+const mediaBase = 'https://7072-prod-d3gyc5oxj48cb819e-1466119943.tcb.qcloud.la/exercises-dataset/'
+const CATALOG_VERSION = 3
+const translations = JSON.parse(await readFile(resolve(root, 'data/exercise-names.zh.json'), 'utf8'))
 
 const categories = {
   back: '背部',
@@ -43,10 +43,12 @@ const equipment = {
   roller: '泡沫轴',
   rope: '训练绳',
   'skierg machine': '滑雪机',
-  'sled machine': '阻力雪橇',
+  'sled machine': '滑轨式腿举机',
   'smith machine': '史密斯机',
-  'stability ball': '瑜伽球',
-  'stationary bike': '固定式自行车',
+  'stability ball': '健身球',
+  'stationary bike': '固定单车',
+  'air bike machine': '风阻单车',
+  treadmill: '跑步机',
   'stepmill machine': '楼梯机',
   tire: '轮胎',
   'trap bar': '六角杠铃',
@@ -56,10 +58,10 @@ const equipment = {
 }
 
 const muscles = {
-  abductors: '外展肌群',
+  abductors: '髋外展肌群',
   abdominals: '腹肌',
   abs: '腹肌',
-  adductors: '内收肌群',
+  adductors: '髋内收肌群',
   'ankle stabilizers': '踝关节稳定肌群',
   ankles: '踝部肌群',
   back: '背部肌群',
@@ -74,12 +76,12 @@ const muscles = {
   feet: '足部肌群',
   forearms: '前臂肌群',
   glutes: '臀肌',
-  'grip muscles': '握力肌群',
+  'grip muscles': '握力相关肌群',
   groin: '腹股沟肌群',
   hamstrings: '腘绳肌',
   hands: '手部肌群',
-  'hip flexors': '髋屈肌',
-  'inner thighs': '大腿内侧肌群',
+  'hip flexors': '髋屈肌群',
+  'inner thighs': '大腿内收肌群',
   'latissimus dorsi': '背阔肌',
   lats: '背阔肌',
   'levator scapulae': '肩胛提肌',
@@ -96,7 +98,7 @@ const muscles = {
   shins: '小腿前侧肌群',
   shoulders: '肩部肌群',
   soleus: '比目鱼肌',
-  spine: '脊柱肌群',
+  spine: '竖脊肌群',
   sternocleidomastoid: '胸锁乳突肌',
   trapezius: '斜方肌',
   traps: '斜方肌',
@@ -108,24 +110,16 @@ const muscles = {
   wrists: '腕部肌群'
 }
 
-const nameOverrides = {
-  'all fours squad stretch': '四点跪姿股四头肌拉伸',
-  'arm slingers hanging bent knee legs': '悬垂屈膝举腿',
-  'arm slingers hanging straight legs': '悬垂直腿抬举',
-  'assisted lying leg raise with lateral throw down': '辅助仰卧侧向落腿',
-  'assisted lying leg raise with throw down': '辅助仰卧落腿',
-  'barbell jm bench press': '杠铃窄距屈臂卧推',
-  'bench pull-ups': '长凳引体向上',
-  'biceps leg concentration curl': '大腿支撑集中弯举',
-  'cable pulldown (pro lat bar)': '绳索背阔肌杆下拉',
-  'dumbbell biceps curl v sit on bosu ball': '半圆平衡球坐姿哑铃弯举',
-  'ez barbell jm bench press': '曲杆杠铃窄距屈臂卧推',
-  'l-sit on floor': '地面L字支撑',
-  'reverse grip machine lat pulldown': '器械反握高位下拉',
-  'twin handle parallel grip lat pulldown': '双把手平行握高位下拉',
-  'v-sit on floor': '地面V字支撑'
+// 上游少数标签与动作名或演示不一致，仅在中文目录中修正。
+const labelCorrections = {
+  '1714': { category: 'upper legs', target: 'quads' }, // 俯卧股直肌拉伸
+  '2331': { equipment: 'air bike machine' },
+  '0798': { equipment: 'stationary bike' },
+  '0684': { equipment: 'treadmill' },
+  '3666': { equipment: 'treadmill' }
 }
 
+// 仅对词表之外的新动作使用在线翻译，保留常见器械和动作术语。
 const nameTerms = [
   [/ez[- ]barbell|ez[- ]bar/gi, '曲杆杠铃'],
   [/olympic barbell/gi, '奥林匹克杠铃'],
@@ -148,6 +142,14 @@ const nameTerms = [
   [/sz-bar/gi, '曲杆'],
   [/v-bar/gi, 'V形把手'],
   [/t-bar/gi, 'T杠'],
+  [/lat(?:eral)? pull[- ]?down/gi, '高位下拉'],
+  [/full range of motion/gi, '全程'],
+  [/overhead/gi, '过顶'],
+  [/skull[- ]?crushers?/gi, '仰卧臂屈伸'],
+  [/triceps? extension/gi, '臂屈伸'],
+  [/leg extension/gi, '腿屈伸'],
+  [/leg curl/gi, '腿弯举'],
+  [/split squat/gi, '分腿蹲'],
   [/bench press/gi, '卧推'],
   [/chest press/gi, '推胸'],
   [/shoulder press/gi, '肩推'],
@@ -166,7 +168,7 @@ const nameTerms = [
   [/\bpush[- ]?ups?\b/gi, '俯卧撑'],
   [/\bpull[- ]?down\b/gi, '下拉'],
   [/\bpush[- ]?down\b/gi, '下压'],
-  [/\bpull[- ]?over\b/gi, '过顶拉'],
+  [/\bpull[- ]?over\b/gi, '上拉'],
   [/pull through/gi, '胯下拉'],
   [/\bv[- ]up\b/gi, 'V字卷腹'],
   [/\by[- ]raise\b/gi, 'Y字平举'],
@@ -243,7 +245,7 @@ const nameTerms = [
   [/\bwrist\b/gi, '腕部'],
   [/\babs\b/gi, '腹肌'],
   [/\brussian\b/gi, '俄罗斯式'],
-  [/\bromanian\b/gi, '罗马尼亚式'],
+  [/\bromanian\b/gi, '罗马尼亚'],
   [/\barnold\b/gi, '阿诺德'],
   [/\bcuban\b/gi, '古巴式'],
   [/\bpreacher\b/gi, '牧师凳'],
@@ -266,28 +268,41 @@ const restoredName = (name) => nameTerms.reduce(
   .replace(/\s*\(\s*/g, '（')
   .replace(/\s*\)\s*/g, '）')
   .replace(/(?<=[\p{Script=Han}）])\s+(?=[\p{Script=Han}（])/gu, '')
+  .replace(/(高位下拉|卧推|深蹲|硬拉)全程/g, '全程$1')
   .trim()
 
+const tags = (str) => (str.match(/9\d{5}/g) ?? []).sort().join(',')
+const validName = (name) => typeof name === 'string' && /\p{Script=Han}/u.test(name) && !/9\d{5}/.test(name)
+
 const translateBatch = async (names) => {
+  const prepared = names.map(preparedName)
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const { stdout } = await run('curl.exe', [
-        '--fail', '--silent', '--show-error', '--ssl-no-revoke', '--request', 'POST',
-        'https://translate.googleapis.com/translate_a/single',
-        '--data-urlencode', 'client=gtx',
-        '--data-urlencode', 'sl=en',
-        '--data-urlencode', 'tl=zh-CN',
-        '--data-urlencode', 'dt=t',
-        '--data-urlencode', `q=${names.map(preparedName).join('\n')}`
-      ])
-      const payload = JSON.parse(stdout)
-      const translated = payload[0].map((part) => part[0]).join('').split('\n')
+      const response = await fetch('https://translate.googleapis.com/translate_a/single', {
+        method: 'POST',
+        body: new URLSearchParams({
+          client: 'gtx', sl: 'en', tl: 'zh-CN', dt: 't',
+          q: prepared.join('\n')
+        }),
+        signal: AbortSignal.timeout(15000)
+      })
+      if (!response.ok) throw new Error(`翻译服务返回 HTTP ${response.status}`)
+      const payload = await response.json()
+      const translated = payload[0].map((part) => part[0]).join('').trim().split(/\r?\n/)
       if (translated.length !== names.length) {
         throw new Error(`翻译数量不匹配：${names.length} -> ${translated.length}`)
       }
-      return translated.map(restoredName)
+      return translated.map((line, i) => {
+        const name = restoredName(line)
+        if (tags(line) !== tags(prepared[i]) || !validName(name)) {
+          throw new Error(`请在 exercise-names.zh.json 中补充译名：${names[i]}`)
+        }
+        return name
+      })
     } catch (error) {
-      if (attempt === 3) throw error
+      if (attempt === 3) {
+        throw new Error('在线翻译失败，请检查网络或在 exercise-names.zh.json 补充译名', { cause: error })
+      }
       await new Promise((resolveDelay) => setTimeout(resolveDelay, attempt * 1000))
     }
   }
@@ -310,16 +325,29 @@ const requireMapping = (mapping, value, field, id) => {
 
 const source = JSON.parse(await readFile(sourcePath, 'utf8'))
 const namesById = process.argv.includes('--refresh-names') ? new Map() : await loadExistingNames()
-const missing = source.filter(({ id }) => !namesById.has(id))
+for (const { id, name } of source) {
+  const entry = translations[id]
+  if (!entry) continue
+  if (entry.en !== name || !validName(entry.zh)) {
+    throw new Error(`${id} 词表与原始动作不符，请检查 exercise-names.zh.json：${name}`)
+  }
+  namesById.set(id, entry.zh)
+}
+const missing = source.filter(({ id }) => !validName(namesById.get(id)))
+if (missing.length && process.argv.includes('--offline')) {
+  throw new Error(`缺少译名：${missing.map(({ id, name }) => id + ' ' + name).join('、')}`)
+}
 
 for (let index = 0; index < missing.length; index += 40) {
   const batch = missing.slice(index, index + 40)
   const translated = await translateBatch(batch.map(({ name }) => name))
-  batch.forEach(({ id, name }, offset) => namesById.set(id, nameOverrides[name] ?? translated[offset]))
+  batch.forEach(({ id }, offset) => namesById.set(id, translated[offset]))
   console.log(`已翻译 ${Math.min(index + batch.length, missing.length)}/${missing.length}`)
 }
 
-const exercises = source.map((exercise) => {
+const exercises = source.map((original) => {
+  const exercise = { ...original, ...labelCorrections[original.id] }
+  const name = namesById.get(exercise.id)
   const primaryMuscles = [requireMapping(muscles, exercise.target, 'target', exercise.id)]
   const secondaryMuscles = [...new Set(
     [exercise.muscle_group, ...exercise.secondary_muscles]
@@ -329,20 +357,21 @@ const exercises = source.map((exercise) => {
 
   return {
     id: exercise.id,
-    name: nameOverrides[exercise.name] ?? namesById.get(exercise.id),
+    name,
     category: requireMapping(categories, exercise.category, 'category', exercise.id),
     equipment: requireMapping(equipment, exercise.equipment, 'equipment', exercise.id),
     primaryMuscles,
     secondaryMuscles,
     image: `${mediaBase}${exercise.image}`,
     gif: `${mediaBase}${exercise.gif_url}`,
-    steps: exercise.instruction_steps.zh
+    steps: localizeSteps(exercise, name)
   }
 })
 
 const ids = new Set(exercises.map(({ id }) => id))
 if (ids.size !== source.length) throw new Error('动作 ID 重复')
-if (exercises.some(({ name, steps }) => !name || !Array.isArray(steps) || !steps.length)) {
+if (exercises.some(({ name, steps }) => !name || !Array.isArray(steps) || !steps.length
+    || steps.some((step) => typeof step !== 'string' || !step.trim()))) {
   throw new Error('存在缺少中文名称或步骤的动作')
 }
 
@@ -353,5 +382,11 @@ const output = {
   exercises
 }
 
-await writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`, 'utf8')
+const json = `${JSON.stringify(output, null, 2)}\n`
+await writeFile(outputPath, json, 'utf8')
 console.log(`已生成 ${outputPath}，共 ${exercises.length} 条动作`)
+
+if (process.argv.includes('--sync')) {
+  const mini = resolve(root, '../../fit-guide-miniprogram')
+  execFileSync(process.execPath, [resolve(mini, 'scripts/sync-exercises.js')], { stdio: 'inherit' })
+}

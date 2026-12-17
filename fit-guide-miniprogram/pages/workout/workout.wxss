@@ -1,0 +1,161 @@
+page, .dock {
+  background: #003f34;
+  color: white;
+}
+
+.work {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding-top: 32rpx;
+}
+
+.meter {
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.segment {
+  background: rgba(255,255,255,.21);
+  border-radius: 8rpx;
+  height: 12rpx;
+}
+
+.lit, .check {
+  background: #d1fa56;
+  color: #003f34;
+}
+
+.muted, .meta, .hint, .text-btn {
+  color: #c0dbd2;
+}
+
+.text-btn, .demo {
+  font-size: 27rpx;
+  min-height: 80rpx;
+  flex: none;
+}
+
+.demo {
+  margin-left: 22rpx;
+}
+
+.demo image {
+  margin-right: 10rpx;
+}
+
+.title {
+  font-size: 56rpx;
+}
+
+.counter, .clock {
+  margin: 6vh 0;
+  font: bold 48rpx/1 Arial,sans-serif;
+  color: #a4c5b8;
+  white-space: nowrap;
+}
+
+.counter text, .clock {
+  color: #fff;
+  font: italic 900 266rpx/1 Arial,sans-serif;
+  letter-spacing: -16rpx;
+  margin-right: 22rpx;
+}
+
+.clock {
+  font-size: 200rpx;
+  color: #d1fa56;
+  letter-spacing: -10rpx;
+}
+
+.pair {
+  gap: 28rpx;
+  font-size: 29rpx;
+  margin-bottom: 32rpx;
+}
+
+.stepper, .change-time {
+  background: rgba(255,255,255,.14);
+  margin-top: 16rpx;
+  border-radius: 24rpx;
+}
+
+.stepper input {
+  flex: 1;
+  min-width: 0;
+  height: 108rpx;
+  font-size: 36rpx;
+}
+
+.stepper button {
+  width: 80rpx;
+  height: 106rpx;
+}
+
+.change-time {
+  min-height: 100rpx;
+  font-weight: 600;
+}
+
+.log, .summary {
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid rgba(255,255,255,.16);
+}
+
+.check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 64rpx;
+  font-weight: 700;
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  margin: 46rpx 0 30rpx;
+}
+
+.log .check {
+  margin: 0 18rpx 0 0;
+  width: 44rpx;
+  height: 44rpx;
+  font-size: 30rpx;
+}
+
+.next {
+  padding: 42rpx 0 10rpx;
+  margin-top: auto;
+}
+
+.next .grow {
+  text-align: right;
+  font-weight: 600;
+  margin-left: 18rpx;
+}
+
+.next .muted {
+  flex: none;
+}
+
+.share-home {
+  color: #101c19;
+}
+
+@media (max-height:620px) {
+  .counter,.clock {
+    margin: 26rpx 0;
+  }
+
+  .counter text {
+    font-size: 210rpx;
+  }
+
+  .next {
+    padding-top: 22rpx;
+  }
+
+  .log {
+    padding: 12rpx 0;
+  }
+
+}

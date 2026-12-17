@@ -5,18 +5,19 @@
     "pages/plans/plans",
     "pages/plan/detail",
     "pages/plan/edit",
-    "pages/exercise/detail"
+    "pages/exercise/detail",
+    "pages/workout/workout"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#123b31",
-    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
     "navigationBarTitleText": "FitGuide",
-    "backgroundColor": "#f6f7f3",
+    "backgroundColor": "#ffffff",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#7d8783",
-    "selectedColor": "#17a673",
+    "color": "#62726d",
+    "selectedColor": "#00604a",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [

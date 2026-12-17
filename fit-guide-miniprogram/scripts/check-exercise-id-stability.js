@@ -2,11 +2,11 @@ const fs = require('node:fs')
 
 const [, , previousPath, candidatePath] = process.argv
 if (!previousPath || !candidatePath) {
-  throw new Error('用法：node scripts/check-exercise-id-stability.js <旧版.json> <新版.json>')
+  throw new Error('用法：node scripts/check-exercise-id-stability.js <--current|旧版.json> <新版.json>')
 }
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
-const previous = read(previousPath)
+const previous = previousPath === '--current' ? require('../data/exercises.js') : read(previousPath)
 const candidate = read(candidatePath)
 const index = (catalog) => new Map(catalog.exercises.map((item) => [item.id, item]))
 const before = index(previous)

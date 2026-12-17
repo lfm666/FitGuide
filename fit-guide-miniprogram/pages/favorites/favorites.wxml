@@ -1,76 +1,19 @@
 <import src="../../templates/share-home.wxml" />
+<import src="../../templates/library.wxml" />
 <block wx:if="{{timelineShare}}"><template is="share-home" /></block>
-<block wx:else>
-<view class="page favorites-page safe-bottom">
-  <view class="favorites-header">
-    <view class="eyebrow">FAVORITES</view>
-    <view class="favorites-title">我的收藏</view>
-    <view class="favorites-copy">把常练的动作放在一起</view>
+<view wx:else class="page safe-bottom">
+  <template is="brand" data="{{navTop, navHeight, navBottom}}"/>
+  <view class="section">
+    <view class="title">我的收藏<text class="count">{{exercises.length}}</text></view>
+    <text class="muted">仅保存在本机</text>
   </view>
-
-  <view class="content favorites-content">
-    <view class="result-bar">
-      <text class="result-title">收藏动作</text>
-      <text class="result-count">{{exercises.length}} 个动作</text>
-    </view>
-
-    <view wx:if="{{!mediaReady}}" class="empty-state">
-      <view class="empty-title">收藏加载中</view>
-    </view>
-
-    <view wx:elif="{{mediaFailed}}" class="empty-state">
-      <view class="empty-title">收藏加载失败</view>
-      <view class="empty-copy">请检查网络后重试</view>
-      <button class="reset-button" bindtap="retryLoad">重新加载</button>
-    </view>
-
-    <view wx:elif="{{exercises.length}}" class="exercise-list">
-      <view
-        wx:for="{{exercises}}"
-        wx:key="id"
-        wx:for-index="index"
-        class="exercise-card"
-        hover-class="card-pressed"
-        data-id="{{item.id}}"
-        bindtap="openExercise"
-        role="button"
-        aria-label="查看{{item.name}}动作详情"
-      >
-        <view class="cover-wrap">
-          <image
-            wx:if="{{!item.imageFailed}}"
-            class="cover"
-            src="{{item.image}}"
-            mode="aspectFill"
-            lazy-load
-            data-index="{{index}}"
-            binderror="onImageError"
-          />
-          <view wx:else class="cover-fallback">
-            <text class="fallback-mark">FG</text>
-            <text class="fallback-name">{{item.name}}</text>
-          </view>
-        </view>
-        <view class="card-content">
-          <view class="card-title-row">
-            <view class="exercise-name">{{item.name}}</view>
-            <text class="level-tag">{{item.level}}</text>
-          </view>
-          <view class="equipment">器械 · {{item.equipment}}</view>
-          <view class="muscle-row">
-            <text class="muscle-icon">◉</text>
-            <text class="muscle-text">{{item.primaryMusclesText}}</text>
-          </view>
-        </view>
-        <text class="card-arrow" aria-hidden="true">›</text>
-      </view>
-    </view>
-
-    <view wx:else class="empty-state">
-      <view class="empty-mark">☆</view>
-      <view class="empty-title">还没有收藏动作</view>
-      <view class="empty-copy">打开动作详情，收藏常练动作</view>
-    </view>
+  <view wx:if="{{!mediaReady}}" class="empty-state">收藏加载中</view>
+  <view wx:elif="{{mediaFailed}}" class="empty-state">读取本机收藏失败<button class="secondary" bindtap="retryLoad">重新加载</button></view>
+  <block wx:elif="{{exercises.length}}"><template is="exercise-list" data="{{exercises}}"/></block>
+  <view wx:else class="empty-state">
+    <image class="mark" src="/assets/tabbar/favorite.png"/>
+    <view class="empty-title">还没有收藏动作</view>
+    <view class="empty-copy">点动作旁的书签，就能在这里找到它</view>
+    <button class="primary" bindtap="goLibrary">去动作库看看</button>
   </view>
 </view>
-</block>

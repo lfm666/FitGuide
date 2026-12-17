@@ -1,127 +1,55 @@
+<page-meta page-style="{{filtering ? 'overflow: hidden;' : ''}}"/>
 <import src="../../templates/share-home.wxml" />
+<import src="../../templates/library.wxml" />
 <block wx:if="{{timelineShare}}"><template is="share-home" /></block>
-<block wx:else>
-<view class="page">
-  <view class="hero">
-    <view class="hero-ring hero-ring-large"></view>
-    <view class="hero-ring hero-ring-small"></view>
-    <view class="hero-content">
-      <view class="eyebrow">FITGUIDE</view>
-      <view class="title">今天，练得<text>更标准</text></view>
-      <view class="subtitle">找到器械 · 看懂动作 · 安全完成</view>
-    </view>
-    <view class="hero-figure" aria-hidden="true">
-      <view class="figure-head"></view>
-      <view class="figure-body"></view>
-      <view class="figure-bar"></view>
-    </view>
-
-    <view class="search-box">
-      <text class="search-icon" aria-hidden="true">⌕</text>
-      <input
-        class="search-input"
-        value="{{query}}"
-        placeholder="搜索动作、器械或肌群"
-        placeholder-class="search-placeholder"
-        confirm-type="search"
-        bindinput="onSearchInput"
-        aria-label="搜索动作、器械或肌群"
-      />
-    </view>
+<view wx:else class="page safe-bottom">
+  <template is="brand" data="{{navTop, navHeight, navBottom}}" />
+  <view class="search row field">
+    <image src="/assets/ui/search.png" class="icon" />
+    <input class="grow" value="{{query}}" placeholder="搜索动作、器械或肌群" confirm-type="search" bindinput="onSearchInput" aria-label="搜索动作、器械或肌群"/>
+    <button wx:if="{{query}}" class="icon-btn" bindtap="clearFilters" aria-label="清空搜索及筛选">×</button>
+  </view>
+  <view class="spread">
+    <button wx:for="{{shortcuts}}" wx:key="name" class="part {{activeCategory === item.name ? 'active' : ''}}" data-category="{{item.name}}" bindtap="onCategoryTap">
+      <image src="/assets/ui/{{item.icon}}.png" mode="aspectFit" />{{item.name}}
+    </button>
+  </view>
+  <view class="section">
+    <view class="section-title grow">{{query ? '搜索结果' : activeCategory + '动作'}}<text class="count">{{total}}</text></view>
+    <button class="link" bindtap="openFilters"><image src="/assets/ui/filter.png" class="icon" />筛选{{activeEquipment === '全部器械' ? '' : ' · ' + activeEquipment}}<view class="chevron"/></button>
+  </view>
+  <button wx:if="{{query && activeCategory !== '全部'}}" class="chip active" bindtap="onCategoryTap" data-category="{{activeCategory}}">{{activeCategory}} ×</button>
+  <view wx:if="{{!mediaReady}}" class="empty-state">动作库加载中</view>
+  <view wx:elif="{{mediaFailed}}" class="empty-state">动作库加载失败<button class="secondary" bindtap="loadCatalog">重新加载</button></view>
+  <block wx:elif="{{total}}">
+    <template is="exercise-list" data="{{exercises}}" />
+    <button wx:if="{{total > exercises.length}}" class="secondary" bindtap="onReachBottom">加载更多</button>
+    <view wx:else class="hint">{{disclaimer}}</view>
+  </block>
+  <view wx:else class="empty-state">
+    <view class="empty-title">没有找到相关动作</view>
+    <view class="empty-copy">换个关键词，或清空当前筛选</view>
+    <button class="secondary" bindtap="clearFilters">清空筛选</button>
   </view>
 
-  <view class="content safe-bottom">
-    <scroll-view class="categories" scroll-x enhanced show-scrollbar="{{false}}">
-      <view class="category-row">
-        <button
-          wx:for="{{categories}}"
-          wx:key="*this"
-          class="category-button {{activeCategory === item ? 'is-active' : ''}}"
-          data-category="{{item}}"
-          bindtap="onCategoryTap"
-          aria-label="筛选{{item === '全部' ? '全部部位' : item}}动作"
-        >{{item === '全部' ? '全部部位' : item}}</button>
-      </view>
-    </scroll-view>
-
-    <scroll-view class="categories equipment-categories" scroll-x enhanced show-scrollbar="{{false}}">
-      <view class="category-row">
-        <button
-          wx:for="{{equipments}}"
-          wx:key="*this"
-          class="category-button {{activeEquipment === item ? 'is-active' : ''}}"
-          data-equipment="{{item}}"
-          bindtap="onEquipmentTap"
-          aria-label="筛选{{item}}动作"
-        >{{item}}</button>
-      </view>
-    </scroll-view>
-
-    <view class="result-bar">
-      <text class="result-title">{{activeCategory === '全部' ? '推荐动作' : activeCategory + '动作'}}</text>
-      <text class="result-count">{{exercises.length}} 个动作</text>
-    </view>
-
-    <view wx:if="{{!mediaReady}}" class="empty-state">
-      <view class="empty-title">动作库加载中</view>
-    </view>
-
-    <view wx:elif="{{mediaFailed}}" class="empty-state">
-      <view class="empty-title">动作库加载失败</view>
-      <view class="empty-copy">请检查网络后重试</view>
-      <button class="reset-button" bindtap="retryLoad">重新加载</button>
-    </view>
-
-    <view wx:elif="{{exercises.length}}" class="exercise-list">
-      <view
-        wx:for="{{exercises}}"
-        wx:key="id"
-        wx:for-index="index"
-        class="exercise-card"
-        hover-class="card-pressed"
-        data-id="{{item.id}}"
-        bindtap="openExercise"
-        role="button"
-        aria-label="查看{{item.name}}动作详情"
-      >
-        <view class="cover-wrap">
-          <image
-            wx:if="{{!item.imageFailed}}"
-            class="cover"
-            src="{{item.image}}"
-            mode="aspectFill"
-            lazy-load
-            data-index="{{index}}"
-            binderror="onImageError"
-          />
-          <view wx:else class="cover-fallback">
-            <text class="fallback-mark">FG</text>
-            <text class="fallback-name">{{item.name}}</text>
-          </view>
+  <view wx:if="{{filtering}}" class="mask">
+    <view class="backdrop" bindtap="closeFilters"/>
+    <view class="sheet">
+      <view class="spread sheet-heading">筛选动作<button class="icon-btn" bindtap="closeFilters" aria-label="取消筛选">×</button></view>
+      <scroll-view scroll-y class="options">
+        <view class="label">训练部位</view>
+        <view class="chips">
+          <button wx:for="{{categories}}" wx:key="*this" class="chip {{draftCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="changeFilter">{{item}}</button>
         </view>
-        <view class="card-content">
-          <view class="card-title-row">
-            <view class="exercise-name">{{item.name}}</view>
-            <text class="level-tag">{{item.level}}</text>
-          </view>
-          <view class="equipment">器械 · {{item.equipment}}</view>
-          <view class="muscle-row">
-            <text class="muscle-icon">◉</text>
-            <text class="muscle-text">{{item.primaryMusclesText}}</text>
-          </view>
+        <view class="label">器械</view>
+        <view class="chips">
+          <button wx:for="{{equipments}}" wx:key="*this" class="chip {{draftEquipment === item ? 'active' : ''}}" data-equipment="{{item}}" bindtap="changeFilter">{{item}}</button>
         </view>
-        <text class="card-arrow" aria-hidden="true">›</text>
+      </scroll-view>
+      <view class="row apply">
+        <button class="link" data-reset="{{true}}" bindtap="changeFilter">重置</button>
+        <button class="primary grow" bindtap="confirmFilters">查看 {{count}} 个动作</button>
       </view>
     </view>
-
-    <view wx:else class="empty-state">
-      <view class="empty-mark">?</view>
-      <view class="empty-title">没有找到相关动作</view>
-      <view class="empty-copy">换个关键词，或者清空当前筛选</view>
-      <button class="reset-button" bindtap="clearFilters">清空筛选</button>
-    </view>
-
-    <view class="disclaimer">{{disclaimer}}</view>
   </view>
 </view>
-</block>

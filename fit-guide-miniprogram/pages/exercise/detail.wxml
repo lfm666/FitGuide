@@ -1,96 +1,72 @@
+<page-meta page-style="{{adding ? 'overflow: hidden;' : ''}}"/>
 <import src="../../templates/share-home.wxml" />
 <block wx:if="{{timelineShare}}"><template is="share-home" /></block>
-<block wx:else>
-<view wx:if="{{exercise}}" class="page safe-bottom">
-  <view class="intro">
-    <view class="title-row">
-      <view class="title">{{exercise.name}}</view>
-      <button
-        class="favorite-button {{isFavorite ? 'is-active' : ''}}"
-        bindtap="toggleFavorite"
-        loading="{{favoritePending}}"
-        disabled="{{favoritePending}}"
-        aria-label="{{isFavorite ? '取消收藏' : '收藏'}}{{exercise.name}}"
-      >{{isFavorite ? '★ 已收藏' : '☆ 收藏'}}</button>
-    </view>
-    <view class="tag-row">
-      <text class="tag tag-primary">{{exercise.category}}</text>
-      <text class="tag tag-level">{{exercise.level}}</text>
-    </view>
+<view wx:elif="{{exercise}}" class="page with-dock">
+  <view class="media">
+    <image class="poster" mode="aspectFit" src="{{exercise.image}}"/>
+    <image wx:if="{{!staticMode}}" class="gif {{gifLoaded ? 'visible' : ''}}" mode="aspectFit" src="{{gifSrc}}" bindload="onGifLoad" binderror="onGifError" />
+    <view wx:if="{{gifFailed}}" class="media-note row">动图加载失败，已显示静态图<button class="link" bindtap="retryGif">重试</button></view>
+    <button wx:else class="media-toggle" bindtap="toggleMedia">{{staticMode ? '看动图' : gifLoaded ? '看静态图' : '演示加载中 · 看静态图'}}</button>
   </view>
-
-  <view class="media-wrap">
-    <image class="media poster" src="{{exercise.image}}" mode="aspectFit" />
-    <image
-      hidden="{{gifFailed}}"
-      class="media gif {{gifLoaded ? 'is-visible' : ''}}"
-      src="{{gifSrc}}"
-      mode="aspectFit"
-      bindload="onGifLoad"
-      binderror="onGifError"
-    />
-    <view wx:if="{{!gifLoaded && !gifFailed}}" class="media-status">
-      <view class="loading-dot"></view>
-      <text>动作演示加载中</text>
-    </view>
-    <view wx:if="{{gifFailed}}" class="media-error">
-      <text>动图加载失败，已显示静态图</text>
-      <button class="retry-button" bindtap="retryGif">重新加载</button>
-    </view>
+  <view class="spread">
+    <view class="title grow">{{exercise.name}}</view>
+    <button class="icon-btn" bindtap="toggleFavorite" disabled="{{favoritePending}}" aria-label="{{isFavorite ? '取消收藏' : '收藏'}}">
+      <image class="icon" src="/assets/tabbar/favorite{{isFavorite ? '-active' : ''}}.png" />
+    </button>
   </view>
-
-  <view class="content">
-    <view class="info-grid">
-      <view class="info-card">
-        <view class="info-label">使用器械</view>
-        <view class="info-value">{{exercise.equipment}}</view>
-      </view>
-      <view class="info-card">
-        <view class="info-label">主要肌群</view>
-        <view class="muscle-values">
-          <text wx:for="{{exercise.primaryMuscles}}" wx:key="*this" class="muscle-pill">{{item}}</text>
+  <view class="meta">主练<text wx:for="{{exercise.primaryMuscles}}" wx:key="*this">{{item}}</text>　 器械<text>{{exercise.equipment}}</text></view>
+  <view class="tabs row">
+    <button class="grow {{!muscles ? 'active' : ''}}" data-tab="steps" bindtap="switchTab">动作步骤</button>
+    <button class="grow {{muscles ? 'active' : ''}}" data-tab="muscles" bindtap="switchTab">参与肌群</button>
+  </view>
+  <block wx:if="{{!muscles}}">
+    <view class="step" wx:for="{{exercise.steps}}" wx:key="*this">
+      <text class="number">{{index < 9 ? '0' : ''}}{{index + 1}}</text><text class="grow">{{item}}</text>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="step"><text class="muted">训练部位</text>{{exercise.category}}</view>
+    <view class="step"><text class="muted">主要肌群</text><view class="grow"><text wx:for="{{exercise.primaryMuscles}}" wx:key="*this">{{index ? '、' : ''}}{{item}}</text></view></view>
+    <view wx:if="{{exercise.secondaryMuscles.length}}" class="step"><text class="muted">次要肌群</text><view class="grow"><text wx:for="{{exercise.secondaryMuscles}}" wx:key="*this">{{index ? '、' : ''}}{{item}}</text></view></view>
+  </block>
+  <view class="hint">{{disclaimer}}</view>
+  <view class="dock">
+    <button wx:if="{{inWorkout}}" class="primary" bindtap="returnToWorkout">返回训练</button>
+    <button wx:else class="primary" bindtap="openAdd">＋ 加入计划</button>
+  </view>
+  <view wx:if="{{adding}}" class="mask">
+    <view class="backdrop" bindtap="closeAdd"/>
+    <view class="sheet">
+      <view class="spread sheet-heading">加入计划<button class="icon-btn" bindtap="closeAdd" aria-label="取消">×</button></view>
+      <scroll-view scroll-y class="add-fields">
+        <view class="row">
+          <image class="thumb" mode="aspectFit" src="{{exercise.image}}" />
+          <view class="grow"><view class="name">{{exercise.name}}</view><view class="meta">{{exercise.equipment}} · {{exercise.category}}</view></view>
         </view>
-      </view>
-      <view wx:if="{{exercise.secondaryMuscles.length}}" class="info-card info-card-wide">
-        <view class="info-label">次要肌群</view>
-        <view class="muscle-values">
-          <text wx:for="{{exercise.secondaryMuscles}}" wx:key="*this" class="muscle-pill muscle-pill-light">{{item}}</text>
+        <view class="label">选择计划</view>
+        <picker range="{{planLabels}}" value="{{planIndex}}" bindchange="onPlanChange">
+          <view class="field spread"><text class="grow truncate">{{planLabels[planIndex]}}</text><view class="chevron"/></view>
+        </picker>
+        <input wx:if="{{creating}}" class="field" value="{{newName}}" maxlength="50" placeholder="计划名称，例如：上肢训练" bindinput="onNameInput" cursor-spacing="30" />
+        <view class="spread setting">
+          <view>训练组数</view>
+          <view class="stepper">
+            <button bindtap="changeSets" data-delta="-1" disabled="{{sets <= 1}}" aria-label="减少一组">−</button>
+            <text>{{sets}}</text>
+            <button bindtap="changeSets" data-delta="1" disabled="{{sets >= 99}}" aria-label="增加一组">＋</button>
+          </view>
         </view>
-      </view>
-    </view>
-
-    <view class="section">
-      <view class="section-heading">
-        <text class="section-title">动作步骤</text>
-        <text class="section-number">STEP 01</text>
-      </view>
-      <view wx:for="{{exercise.steps}}" wx:key="*this" class="step">
-        <view class="step-index">{{index + 1}}</view>
-        <view class="step-text">{{item}}</view>
-      </view>
-    </view>
-
-    <view class="disclaimer">
-      <view class="disclaimer-title">安全提示</view>
-      <view>{{disclaimer}}</view>
+        <view wx:if="{{included}}" class="hint">该动作已在计划中，更新组数将保留原有顺序。</view>
+        <view wx:elif="{{!creating}}" class="spread setting">动作顺序
+          <picker range="{{orders}}" value="{{order}}" bindchange="onOrderChange">
+            <view class="field spread">{{orders[order]}}<view class="chevron"/></view>
+          </picker>
+        </view>
+      </scroll-view>
+      <button class="primary" bindtap="saveToPlan">{{included ? '更新组数' : '确认加入'}}</button>
     </view>
   </view>
 </view>
-
-<view wx:elif="{{notFound}}" class="not-found safe-bottom">
-  <view class="not-found-code">404</view>
-  <view class="not-found-title">没有找到这个动作</view>
-  <view class="not-found-copy">动作可能已被移除，或者链接不完整。</view>
-  <button class="home-button" bindtap="goHome">返回动作首页</button>
-</view>
-
-<view wx:elif="{{loading}}" class="not-found safe-bottom">
-  <view class="not-found-title">动作详情加载中</view>
-</view>
-
-<view wx:elif="{{loadFailed}}" class="not-found safe-bottom">
-  <view class="not-found-title">动作详情加载失败</view>
-  <view class="not-found-copy">请检查网络后重试。</view>
-  <button class="home-button" bindtap="retryLoad">重新加载</button>
-</view>
-</block>
+<view wx:elif="{{notFound}}" class="empty-state">动作不存在或已移除<button class="primary" bindtap="goHome">返回动作库</button></view>
+<view wx:elif="{{loadFailed}}" class="empty-state">动作详情加载失败<button class="secondary" bindtap="retryLoad">重新加载</button></view>
+<view wx:else class="empty-state">动作详情加载中</view>

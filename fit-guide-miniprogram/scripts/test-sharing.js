@@ -30,7 +30,8 @@ for (const path of [
   '../pages/plans/plans',
   '../pages/plan/detail',
   '../pages/plan/edit',
-  '../pages/exercise/detail'
+  '../pages/exercise/detail',
+  '../pages/workout/workout'
 ]) {
   require(path)
   assert.equal(page.onShareAppMessage, shareAppMessage)

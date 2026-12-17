@@ -1,0 +1,73 @@
+<import src="../../templates/share-home.wxml" />
+<block wx:if="{{timelineShare}}"><template is="share-home" /></block>
+<view wx:elif="{{error}}" class="empty-state">{{error}}<button class="primary lime" bindtap="back">返回计划</button></view>
+<view wx:elif="{{ready}}" class="work page with-dock">
+  <block wx:if="{{done}}">
+    <view class="check">✓</view>
+    <view class="title">训练完成</view>
+    <view class="meta">{{summary.length}} 个动作 · 共 {{completed}} 组</view>
+    <view class="summary" wx:for="{{summary}}" wx:key="exerciseId">
+      <view class="name">{{item.name}} · {{item.setCount}} 组</view>
+      <view class="meta">{{item.text}}</view>
+    </view>
+    <button class="text-btn" bindtap="undo">撤销最后一组</button>
+    <view class="hint">本次数据仅供查看，离开后不保留。</view>
+    <view class="dock"><button class="primary lime" bindtap="back">返回计划</button></view>
+  </block>
+  <block wx:else>
+    <view class="meter row">
+      <view wx:for="{{steps}}" wx:key="*this" wx:for-index="pos" class="grow segment {{pos <= index ? 'lit' : ''}}"/>
+    </view>
+    <view class="spread">
+      <view class="muted">{{resting ? '已完成 ' + completed + ' 组' : '动作 ' + (index + 1) + ' / ' + steps.length}}</view>
+      <button class="text-btn" bindtap="quit">结束训练</button>
+    </view>
+    <view wx:if="{{resting}}">
+      <view class="title">组间休息</view>
+      <view class="clock">{{clock}}</view>
+      <view class="pair row">
+        <button class="grow change-time" bindtap="changeTime" data-seconds="-15">− 15 秒</button>
+        <button class="grow change-time" bindtap="changeTime" data-seconds="15">＋ 15 秒</button>
+      </view>
+    </view>
+    <block wx:else>
+      <view class="spread">
+        <view class="title grow">{{item.name}}</view>
+        <button class="demo" bindtap="demo"><image src="/assets/ui/play.png" class="icon"/>看演示</button>
+      </view>
+      <view class="counter"><text>{{set}}</text> / {{sets}} 组</view>
+      <view class="pair row">
+        <view class="grow">
+          <view>{{item.equipment === '哑铃' ? '单只重量' : '重量'}} kg</view>
+          <view class="stepper">
+            <button data-key="weight" data-delta="-1" bindtap="adjust" aria-label="减少重量">−</button>
+            <input type="digit" placeholder="选填" placeholder-style="color:#c0dbd2;font-size:28rpx" value="{{weight}}" maxlength="6" data-key="weight" bindinput="onInput" aria-label="重量，千克" />
+            <button data-key="weight" data-delta="1" bindtap="adjust" aria-label="增加重量">＋</button>
+          </view>
+        </view>
+        <view class="grow">
+          <view>次数</view>
+          <view class="stepper">
+            <button data-key="reps" data-delta="-1" bindtap="adjust" aria-label="减少次数">−</button>
+            <input type="number" placeholder="选填" placeholder-style="color:#c0dbd2;font-size:28rpx" value="{{reps}}" maxlength="3" data-key="reps" bindinput="onInput" aria-label="次数" />
+            <button data-key="reps" data-delta="1" bindtap="adjust" aria-label="增加次数">＋</button>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view wx:if="{{last}}" class="row log">
+      <view class="check">✓</view>
+      <view class="grow">{{last}}<view class="meta">{{lastText}}</view></view>
+      <button class="text-btn" bindtap="undo">撤销</button>
+    </view>
+    <view wx:else class="hint">重量和次数可留空。训练进度仅在本次运行期间保留。</view>
+    <view class="spread next">
+      <text class="muted">{{resting ? '接下来' : next ? '下一个动作' : '最后一个动作'}}</text>
+      <text class="grow">{{resting ? item.name + ' · 第 ' + set + ' 组' : next || item.name}}</text>
+    </view>
+    <view class="dock">
+      <button wx:if="{{resting}}" class="primary lime" bindtap="skip">跳过休息　›</button>
+      <button wx:else class="primary lime" bindtap="complete">✓　完成本组</button>
+    </view>
+  </block>
+</view>

@@ -1,10 +1,13 @@
+const { navigationMetrics, listActions, card } = require('../../utils/library')
 const { getCatalog } = require('../../utils/api')
 const { getFavoriteIds } = require('../../utils/favorites')
 const { resolveMedia } = require('../../utils/media')
 const { shareAppMessage, shareTimeline, handleTimelineShare } = require('../../utils/share')
 
 Page({
+  ...listActions,
   data: {
+    favoritesOnly: true,
     exercises: [],
     mediaReady: false,
     mediaFailed: false
@@ -12,6 +15,7 @@ Page({
 
   onLoad(options) {
     this.timelineShare = handleTimelineShare(options, this)
+    if (!this.timelineShare) this.setData(navigationMetrics())
   },
 
   async onShow() {
@@ -25,12 +29,9 @@ Page({
         return
       }
       const { exercises } = await getCatalog()
-      const favoriteCards = exercises
-        .filter(({ id }) => favoriteIds.includes(id))
-        .map((exercise) => ({
-          ...exercise,
-          primaryMusclesText: exercise.primaryMuscles.join(' · ')
-        }))
+      const byId = new Map(exercises.map(item => [item.id, item]))
+      const favoriteCards = favoriteIds.reverse().map(id => byId.get(id)).filter(Boolean)
+        .map(item => ({ ...card(item), saved: true }))
       this.setData({
         exercises: await resolveMedia(favoriteCards),
         mediaReady: true
@@ -45,14 +46,8 @@ Page({
     this.onShow()
   },
 
-  openExercise(event) {
-    wx.navigateTo({
-      url: `/pages/exercise/detail?id=${encodeURIComponent(event.currentTarget.dataset.id)}`
-    })
-  },
-
-  onImageError(event) {
-    this.setData({ [`exercises[${event.currentTarget.dataset.index}].imageFailed`]: true })
+  goLibrary() {
+    wx.switchTab({ url: '/pages/index/index' })
   },
 
   onShareAppMessage: shareAppMessage,

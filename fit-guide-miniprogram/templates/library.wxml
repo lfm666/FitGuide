@@ -1,0 +1,17 @@
+<template name="brand">
+  <view class="brand" style="padding-top:{{navTop}}px;height:{{navHeight}}px;padding-bottom:{{navBottom}}px">FitGuide</view>
+</template>
+
+<template name="exercise-list">
+  <view wx:for="{{exercises}}" wx:key="id" class="exercise-row" data-id="{{item.id}}" bindtap="openExercise" hover-class="pressed" role="button" aria-label="查看{{item.name}}动作详情">
+    <image wx:if="{{!item.imageFailed}}" class="thumb" mode="aspectFit" src="{{item.image}}" lazy-load data-index="{{index}}" binderror="onImageError" />
+    <view wx:else class="thumb fallback">FG</view>
+    <view class="grow">
+      <view class="name">{{item.name}}</view>
+      <view class="meta">{{item.equipment}} · {{item.primaryMusclesText}}</view>
+    </view>
+    <button class="icon-btn" data-index="{{index}}" catchtap="toggleFavorite" aria-label="{{(item.saved ? '取消收藏' : '收藏') + item.name}}">
+      <image class="icon" src="/assets/tabbar/favorite{{item.saved ? '-active' : ''}}.png"/>
+    </button>
+  </view>
+</template>

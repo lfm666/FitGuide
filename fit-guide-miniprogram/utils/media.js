@@ -1,4 +1,5 @@
 const BATCH_SIZE = 50
+let storageReady = false
 const isDirectUrl = (value) => typeof value === 'string' && /^https?:\/\//i.test(value)
 
 async function resolveMedia(exercises, fields = ['image']) {
@@ -15,6 +16,12 @@ async function resolveMedia(exercises, fields = ['image']) {
       requests.push({ index, field, fileID })
     })
   })
+
+  // 当前目录全部使用 HTTPS，只有旧版 cloud:// 文件才需要初始化云存储。
+  if (requests.length && !storageReady) {
+    wx.cloud.init({ env: 'prod-d3gyc5oxj48cb819e' })
+    storageReady = true
+  }
 
   for (let start = 0; start < requests.length; start += BATCH_SIZE) {
     const batch = requests.slice(start, start + BATCH_SIZE)

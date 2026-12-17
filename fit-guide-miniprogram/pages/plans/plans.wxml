@@ -1,109 +1,53 @@
 <import src="../../templates/share-home.wxml" />
+<import src="../../templates/library.wxml" />
 <block wx:if="{{timelineShare}}"><template is="share-home" /></block>
-<block wx:else>
-<view class="plans-page safe-bottom">
-  <view class="plans-header">
-    <view class="header-copy">
-      <view class="eyebrow">TRAINING PLANS</view>
-      <view class="plans-title">训练计划</view>
-      <view class="plans-copy">让每一次训练都有章法</view>
-    </view>
-    <button class="new-button" bindtap="createPlan" aria-label="新建训练计划">＋ 新建</button>
+<view wx:else class="page safe-bottom">
+  <template is="brand" data="{{navTop, navHeight, navBottom}}"/>
+  <view class="section">
+    <view class="title">训练计划</view>
+    <button class="link" bindtap="createPlan">＋ 新建计划</button>
   </view>
-
-  <view class="plans-content">
-    <view wx:if="{{loading}}" class="empty-state">
-      <view class="empty-title">训练计划加载中</view>
-    </view>
-
-    <view wx:elif="{{loadFailed}}" class="empty-state">
-      <view class="empty-title">训练计划加载失败</view>
-      <view class="empty-copy">请检查网络后重试</view>
-      <button class="secondary-button" bindtap="loadPlans">重新加载</button>
-    </view>
-
-    <block wx:elif="{{plans.length}}">
-      <view class="section-heading">
-        <view class="section-title">我的计划</view>
-        <view class="section-count">共 {{plans.length}} 个</view>
+  <view wx:if="{{loading}}" class="empty-state">训练计划加载中</view>
+  <view wx:elif="{{loadFailed}}" class="empty-state">读取本机计划失败<button class="secondary" bindtap="loadPlans">重新加载</button></view>
+  <block wx:elif="{{plans.length}}">
+    <view class="plan-hero">
+      <view class="spread">
+        <view class="muted">{{plans[0].ongoing ? '训练中' : '最近保存'}}</view>
+        <button class="details" data-id="{{plans[0].id}}" bindtap="openPlan">查看计划 ›</button>
       </view>
-
-      <view class="plan-list">
-        <view wx:for="{{plans}}" wx:key="id" wx:for-index="planIndex" class="plan-card">
-          <view
-            class="plan-main"
-            hover-class="plan-pressed"
-            data-id="{{item.id}}"
-            bindtap="openPlan"
-            role="button"
-            aria-label="查看{{item.name}}训练计划"
-          >
-            <view class="plan-heading">
-              <view>
-                <view class="plan-name">{{item.name}}</view>
-                <view class="plan-summary">{{item.exerciseCount}} 个动作 · 共 {{item.totalSetCount}} 组</view>
-              </view>
-              <view class="plan-arrow" aria-hidden="true">↗</view>
-            </view>
-
-            <view class="preview-row">
-              <view
-                wx:for="{{item.previewItems}}"
-                wx:key="exerciseId"
-                wx:for-item="exercise"
-                wx:for-index="previewIndex"
-                class="preview-item"
-              >
-                <view class="preview-cover">
-                  <image
-                    wx:if="{{exercise.image && !exercise.imageFailed}}"
-                    class="preview-image"
-                    src="{{exercise.image}}"
-                    mode="aspectFill"
-                    lazy-load
-                    data-plan-index="{{planIndex}}"
-                    data-preview-index="{{previewIndex}}"
-                    binderror="onImageError"
-                  />
-                  <view wx:else class="preview-fallback">FG</view>
-                </view>
-                <view class="preview-copy">
-                  <view class="preview-name">{{exercise.name}}</view>
-                  <view class="preview-sets">{{exercise.setCount}} 组</view>
-                </view>
-              </view>
-
-              <view wx:if="{{item.hiddenExerciseCount}}" class="more-actions">
-                <view class="more-count">+{{item.hiddenExerciseCount}}</view>
-                <view class="more-label">个动作</view>
-              </view>
-            </view>
+      <view class="title" data-id="{{plans[0].id}}" bindtap="openPlan">{{plans[0].name}}</view>
+      <view class="meta">{{plans[0].exerciseCount}} 个动作　/　共 {{plans[0].totalSetCount}} 组</view>
+      <button wx:if="{{plans[0].missing}}" class="primary lime" data-id="{{plans[0].id}}" bindtap="editPlan">处理失效动作</button>
+      <button wx:else class="primary lime" data-id="{{plans[0].id}}" bindtap="startWorkout">{{plans[0].ongoing ? '继续训练' : '开始训练'}}</button>
+    </view>
+    <view class="section"><view class="section-title">我的计划<text class="count">{{plans.length}}</text></view><text class="muted">仅保存在本机</text></view>
+    <view class="plan" wx:for="{{plans}}" wx:key="id" wx:for-index="planIndex">
+      <view data-id="{{item.id}}" bindtap="openPlan" role="button" hover-class="pressed" aria-label="查看{{item.name}}">
+        <view class="spread"><view class="name grow">{{item.name}}</view><text class="arrow">›</text></view>
+        <view class="meta">{{item.exerciseCount}} 个动作 · {{item.totalSetCount}} 组{{item.ongoing ? ' · 训练中' : ''}}</view>
+        <view class="row previews">
+          <view class="preview" wx:for="{{item.previewItems}}" wx:for-item="exercise" wx:for-index="previewIndex" wx:key="exerciseId">
+            <image wx:if="{{exercise.image && !exercise.imageFailed}}" mode="aspectFit" src="{{exercise.image}}" data-plan-index="{{planIndex}}" data-preview-index="{{previewIndex}}" binderror="onImageError" lazy-load/>
+            <view wx:else class="fallback">FG</view>
+            <view class="caption">{{exercise.name}}</view>
           </view>
-
-          <view class="plan-footer">
-            <view class="footer-hint">点击卡片查看完整安排</view>
-            <view class="plan-actions">
-              <button class="text-button" data-id="{{item.id}}" catchtap="editPlan" aria-label="编辑{{item.name}}">编辑</button>
-              <button
-                class="text-button danger-button"
-                data-id="{{item.id}}"
-                catchtap="deletePlan"
-                loading="{{deletingPlanId === item.id}}"
-                disabled="{{deletingPlanId === item.id}}"
-                aria-label="删除{{item.name}}"
-              >删除</button>
-            </view>
-          </view>
+          <view wx:if="{{item.hiddenExerciseCount}}" class="more">+{{item.hiddenExerciseCount}}</view>
         </view>
       </view>
-    </block>
-
-    <view wx:else class="empty-state">
-      <view class="empty-mark">＋</view>
-      <view class="empty-title">还没有训练计划</view>
-      <view class="empty-copy">选几个动作，创建你的第一份计划</view>
-      <button class="primary-button" bindtap="createPlan">新建计划</button>
+      <view class="spread">
+        <button class="link" data-id="{{item.id}}" bindtap="openPlan">查看动作</button>
+        <view class="row">
+          <button class="link" data-id="{{item.id}}" bindtap="editPlan">编辑</button>
+          <button class="delete" data-id="{{item.id}}" bindtap="deletePlan" disabled="{{!!deletingPlanId}}">删除</button>
+        </view>
+      </view>
     </view>
+  </block>
+  <view wx:else class="empty-state">
+    <image class="mark" src="/assets/tabbar/plan.png"/>
+    <view class="empty-title">还没有训练计划</view>
+    <view class="empty-copy">选几个常练动作，安排每个动作的组数</view>
+    <button class="primary" bindtap="createPlan">新建计划</button>
+    <view class="hint">计划仅保存在本机</view>
   </view>
 </view>
-</block>

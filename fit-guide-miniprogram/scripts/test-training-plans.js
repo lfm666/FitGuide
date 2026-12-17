@@ -30,7 +30,7 @@ require.cache[apiPath] = {
     getTrainingPlans: async () => trainingPlans,
     createTrainingPlan: async () => {
       createCalls++
-      if (createMode === 'fail') throw new Error('network down')
+      if (createMode === 'fail') throw new Error('本机存储空间不足')
       return new Promise((resolve) => { resolveCreate = resolve })
     },
     updateTrainingPlan: async () => ({}),
@@ -44,11 +44,6 @@ const navigations = []
 global.Page = (value) => { definition = value }
 global.getCurrentPages = () => [{}, {}]
 global.wx = {
-  cloud: {
-    getTempFileURL: async ({ fileList }) => ({
-      fileList: fileList.map((fileID) => ({ tempFileURL: fileID }))
-    })
-  },
   showToast() {},
   showModal(options) { modals.push(options) },
   setNavigationBarTitle() {},
@@ -102,7 +97,8 @@ async function main() {
   await editor.savePlan()
   assert.deepEqual(editor.data.items.map(({ exerciseId }) => exerciseId), beforeFailure)
   assert.equal(createCalls, 2)
-  assert.match(modals.at(-1).content, /返回计划列表刷新确认/)
+  assert.equal(modals.at(-1).title, '本机保存失败')
+  assert.match(modals.at(-1).content, /存储空间不足/)
 
   trainingPlans = [{
     id: 'plan-1',

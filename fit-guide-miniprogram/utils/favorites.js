@@ -1,59 +1,24 @@
-const {
-  getFavoriteIds: getRemoteFavoriteIds,
-  addFavorite,
-  removeFavorite
-} = require('./api')
-
 const storageKey = 'favoriteExerciseIds'
-const migrationKey = 'favoriteMigrationV1'
 const exerciseIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-let migrationPromise
+function validId(id) {
+  return typeof id === 'string' && id.length <= 64 && exerciseIdPattern.test(id)
+}
 
-function getStoredFavoriteIds() {
+function getFavoriteIds() {
   const value = wx.getStorageSync(storageKey)
-  return Array.isArray(value)
-    ? [...new Set(value.filter((id) => (
-      typeof id === 'string' && id.length <= 64 && exerciseIdPattern.test(id)
-    )))]
-    : []
+  if (value === '' || value == null) return []
+  if (!Array.isArray(value)) throw new Error('本机收藏数据格式错误')
+  return [...new Set(value.filter(validId))]
 }
 
-async function migrateFavorites() {
-  if (wx.getStorageSync(migrationKey)) return
-  if (!migrationPromise) {
-    migrationPromise = (async () => {
-      await Promise.all(getStoredFavoriteIds().map(async (id) => {
-        try {
-          await addFavorite(id)
-        } catch (error) {
-          if (error.code !== 'EXERCISE_NOT_FOUND' && error.code !== 'INVALID_EXERCISE_ID') throw error
-        }
-      }))
-      wx.setStorageSync(migrationKey, true)
-      wx.removeStorageSync(storageKey)
-    })().catch((error) => {
-      migrationPromise = null
-      throw error
-    })
-  }
-  await migrationPromise
-}
-
-async function getFavoriteIds() {
-  await migrateFavorites()
-  const ids = await getRemoteFavoriteIds()
-  if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string' || !id)) {
-    throw new Error('收藏数据格式错误')
-  }
-  return [...new Set(ids)]
-}
-
-async function toggleFavorite(id, isFavorite) {
-  await migrateFavorites()
-  const nextState = isFavorite ? await removeFavorite(id) : await addFavorite(id)
-  if (typeof nextState !== 'boolean') throw new Error('收藏状态格式错误')
-  return nextState
+function toggleFavorite(id, isFavorite) {
+  if (!validId(id)) throw new Error('动作 ID 无效')
+  const ids = new Set(getFavoriteIds())
+  if (isFavorite) ids.delete(id)
+  else ids.add(id)
+  wx.setStorageSync(storageKey, [...ids])
+  return ids.has(id)
 }
 
 module.exports = { getFavoriteIds, toggleFavorite }

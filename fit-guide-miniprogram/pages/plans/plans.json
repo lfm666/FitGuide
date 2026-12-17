@@ -1,3 +1,4 @@
 {
-  "navigationBarTitleText": "训练计划"
+  "navigationBarTitleText": "训练计划",
+  "navigationStyle": "custom"
 }

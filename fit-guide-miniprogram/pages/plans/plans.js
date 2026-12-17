@@ -1,6 +1,8 @@
 const { getCatalog, getTrainingPlans, deleteTrainingPlan } = require('../../utils/api')
 const { hydratePlanExercises } = require('../../utils/exercises')
 const { resolveMedia } = require('../../utils/media')
+const { navigationMetrics } = require('../../utils/library')
+const { openWorkout, hasWorkout, discardWorkout } = require('../../utils/workout')
 const { shareAppMessage, shareTimeline, handleTimelineShare } = require('../../utils/share')
 
 Page({
@@ -13,6 +15,7 @@ Page({
 
   onLoad(options) {
     this.timelineShare = handleTimelineShare(options, this)
+    if (!this.timelineShare) this.setData(navigationMetrics())
   },
 
   onShow() {
@@ -37,6 +40,8 @@ Page({
         plans: hydratedPlans.map(({ plan, items }) => ({
           id: plan.id,
           name: plan.name,
+          missing: items.some(item => item.missing),
+          ongoing: hasWorkout(plan),
           exerciseCount: items.length,
           totalSetCount: items.reduce((total, { setCount }) => total + setCount, 0),
           hiddenExerciseCount: Math.max(0, items.length - 2),
@@ -60,6 +65,10 @@ Page({
 
   createPlan() {
     wx.navigateTo({ url: '/pages/plan/edit' })
+  },
+
+  startWorkout(event) {
+    openWorkout(event.currentTarget.dataset.id)
   },
 
   openPlan(event) {
@@ -87,6 +96,7 @@ Page({
         this.setData({ deletingPlanId: id })
         try {
           await deleteTrainingPlan(id)
+          discardWorkout(id)
           await this.loadPlans()
         } catch (error) {
           console.error('训练计划删除失败', error)

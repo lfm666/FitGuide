@@ -30,7 +30,8 @@ Page({
   onLoad(options) {
     if (handleTimelineShare(options, this)) return
     this.requestedPlanId = typeof options.id === 'string' ? options.id : ''
-    this.loadEditor()
+    wx.setNavigationBarTitle({ title: this.requestedPlanId ? '编辑计划' : '新建计划' })
+    return this.loadEditor()
   },
 
   async loadEditor() {
@@ -116,27 +117,36 @@ Page({
   },
 
   onSelectorCategory(event) {
-    this.applySelector(this.data.selectorQuery, event.currentTarget.dataset.category, this.data.selectorEquipment)
+    this.applySelector(this.data.selectorQuery, this.data.categories[event.detail.value], this.data.selectorEquipment)
   },
 
   onSelectorEquipment(event) {
-    this.applySelector(this.data.selectorQuery, this.data.selectorCategory, event.currentTarget.dataset.equipment)
+    this.applySelector(this.data.selectorQuery, this.data.selectorCategory, this.data.equipments[event.detail.value])
   },
 
   applySelector(query, category, equipment) {
     const existing = new Set(this.data.items.map(({ exerciseId }) => exerciseId))
+    this.choices = filterExercises(this.catalogExercises, query, category, equipment)
+      .map(({ id, name, equipment, category }) => ({ id, name, equipment, category, added: existing.has(id) }))
     this.setData({
       selectorQuery: query,
       selectorCategory: category,
       selectorEquipment: equipment,
-      selectorExercises: filterExercises(this.catalogExercises, query, category, equipment).map(({ id, name, equipment }) => ({
-        id,
-        name,
-        equipment,
-        added: existing.has(id),
-        checked: this.pendingExerciseIds.has(id)
-      }))
+      categoryIndex: this.data.categories.indexOf(category),
+      equipmentIndex: this.data.equipments.indexOf(equipment),
+      selectedCount: this.pendingExerciseIds.size,
+      choiceTotal: this.choices.length,
+      scrollTop: 0,
+      selectorExercises: []
     })
+    this.showMoreChoices()
+  },
+
+  showMoreChoices() {
+    const start = this.data.selectorExercises.length
+    const more = this.choices.slice(start, start + 32)
+      .map(item => ({ ...item, checked: this.pendingExerciseIds.has(item.id) }))
+    if (more.length) this.setData({ selectorExercises: [...this.data.selectorExercises, ...more] })
   },
 
   toggleExercise(event) {
@@ -153,7 +163,11 @@ Page({
       this.pendingExerciseIds.add(id)
       this.pendingSelectionOrder.push(id)
     }
-    this.applySelector(this.data.selectorQuery, this.data.selectorCategory, this.data.selectorEquipment)
+    const index = this.data.selectorExercises.findIndex(item => item.id === id)
+    if (index >= 0) this.setData({
+      [`selectorExercises[${index}].checked`]: this.pendingExerciseIds.has(id),
+      selectedCount: this.pendingExerciseIds.size
+    })
   },
 
   finishSelector() {
@@ -191,11 +205,11 @@ Page({
       else wx.switchTab({ url: '/pages/plans/plans' })
     } catch (error) {
       console.error('训练计划保存失败', error)
-      const explicitError = error.code && error.code !== 'REQUEST_FAILED'
-      const title = this.data.planId || explicitError
-        ? (error.message || '保存失败，请重试')
-        : '保存结果未知，请返回计划列表刷新确认'
-      wx.showModal({ title: '未能确认保存', content: title, showCancel: false })
+      wx.showModal({
+        title: '本机保存失败',
+        content: error.message || '请检查本机存储空间后重试',
+        showCancel: false
+      })
     } finally {
       this.setData({ saving: false })
     }

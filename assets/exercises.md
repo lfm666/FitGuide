@@ -1,6 +1,6 @@
-# 已生成动作
+# 首版动作资源索引
 
-共 60 个动作，每个动作包含 GIF 和 JPG 资源；中文名称与 [初始化 SQL](../fit-guide-backend/sql/init.sql) 保持一致。
+这里保留与[旧版初始化 SQL](../fit-guide-backend/sql/init.sql) 配套的 60 个动作。维护当前小程序的 1324 个动作，请查看 [v3 中文动作目录指南](exercises-dataset/README.md)。
 
 | 英文 ID | 中文名称 | GIF | JPG |
 | --- | --- | --- | --- |

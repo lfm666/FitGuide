@@ -2,270 +2,151 @@
 
 # FitGuide
 
-**面向健身新手的微信动作指南：找动作、看演示、存收藏、排计划。**
+**面向健身新手的微信小程序，从查动作、看演示到按计划逐组训练。**
 
 <p>
   <img src="https://img.shields.io/badge/WeChat-Mini_Program-07C160?logo=wechat&logoColor=white" alt="WeChat Mini Program">
   <img src="https://img.shields.io/badge/Exercises-1324-C7F24A" alt="1324 exercises">
-  <img src="https://img.shields.io/badge/Spring_Boot-3.5.9-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 3.5.9">
-  <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/动作目录-v3-20639B" alt="动作目录 v3">
 </p>
 
 </div>
 
-FitGuide 由微信原生小程序和 Spring Boot 后端组成。小程序内置 **1324 条中文健身动作**，覆盖 **10 个训练部位**和 **28 种器械**，支持搜索筛选、动作演示、云端收藏和训练计划管理。
+FitGuide 内置 **1324 个中文健身动作**，覆盖 **10 个训练部位**和 **30 种器械类型（含自重）**。可以从动作详情直接创建训练计划，训练时查看演示、填写重量和次数，并使用组间休息计时器。
 
-动作目录直接随小程序加载，浏览、筛选和查看详情不依赖后端；收藏与训练计划通过微信云托管获取 OpenID，并同步到 MySQL。
+**收藏和计划保存在本机，训练进度仅在本次运行期间保留。** 换设备不会同步，清除小程序数据会移除本机收藏和计划。训练结束后可查看本次总结，离开总结页后不保存历史记录。
+
+[界面预览](#界面预览) · [运行小程序](#运行小程序) · [数据存放位置](#数据存放位置) · [发布前检查](#发布前检查) · [维护中文动作目录](assets/exercises-dataset/README.md) · [旧版后端](fit-guide-backend/README.md)
 
 > [!IMPORTANT]
-> 动作数据与媒体来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)。来源项目的代码与数据采用 MIT License；图片、GIF 等媒体版权归 [GymVisual](https://gymvisual.com/) 所有，不属于 MIT 授权范围。
+> 动作数据与媒体来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)。来源项目的代码与数据采用 MIT License。图片、GIF 等媒体版权归 [GymVisual](https://gymvisual.com/) 所有，不属于 MIT 授权范围。
 
 ## 微信扫码体验
 
 <div align="center">
   <img src="screenshots/fitguide-mini-program-code.jpg" alt="FitGuide 微信小程序码" width="180">
-  <p><strong>微信扫一扫，打开 FitGuide</strong></p>
-  <p>1324 个中文健身动作：找到器械、看懂动作、收藏常练项目并安排训练计划。</p>
+  <p><strong>微信扫一扫，打开 FitGuide 已发布版本</strong></p>
+  <p>线上版本可能与仓库中的开发版不同。</p>
 </div>
 
-## 应用截图
+## 界面预览
 
-### 动作浏览与收藏
+以下预览由仓库中的小程序页面模板渲染，省略了微信系统导航栏。图中的计划、重量和次数均为示例。
+
+### 查找动作并加入计划
+
+在「动作库」选择训练部位和器械，点开动作查看演示。点「加入计划」可新建计划，也可以选择已有计划并设置组数。
 
 <table>
   <tr>
     <th align="center">动作库</th>
+    <th align="center">组合筛选</th>
     <th align="center">动作详情</th>
-    <th align="center">我的收藏</th>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/exercise-library.jpg" alt="FitGuide 动作库页面" width="260"></td>
-    <td align="center"><img src="screenshots/exercise-detail.jpg" alt="FitGuide 动作详情页面" width="260"></td>
-    <td align="center"><img src="screenshots/favorite-exercises.jpg" alt="FitGuide 我的收藏页面" width="260"></td>
+    <td align="center"><img src="screenshots/v2/library.png" alt="按部位浏览动作并快速收藏" width="260"></td>
+    <td align="center"><img src="screenshots/v2/filters.png" alt="筛选训练部位和器械并查看匹配数量" width="260"></td>
+    <td align="center"><img src="screenshots/v2/detail.png" alt="哑铃卧推动作演示、步骤和加入计划入口" width="260"></td>
   </tr>
 </table>
 
-### 训练计划
+### 按计划逐组训练
+
+在「计划」中点「开始训练」。重量和次数可以留空。点「完成本组」后，如果还有下一组，会自动开始 60 秒休息倒计时。每次可增减 15 秒，也可以跳过休息。
 
 <table>
   <tr>
-    <th align="center">计划列表</th>
-    <th align="center">新建计划</th>
-    <th align="center">配置动作</th>
     <th align="center">计划详情</th>
+    <th align="center">逐组训练</th>
+    <th align="center">组间休息</th>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/training-plan-list.jpg" alt="FitGuide 训练计划列表页面" width="210"></td>
-    <td align="center"><img src="screenshots/training-plan-create.jpg" alt="FitGuide 新建训练计划页面" width="210"></td>
-    <td align="center"><img src="screenshots/training-plan-configure.jpg" alt="FitGuide 配置训练动作页面" width="210"></td>
-    <td align="center"><img src="screenshots/training-plan-detail.jpg" alt="FitGuide 训练计划详情页面" width="210"></td>
+    <td align="center"><img src="screenshots/v2/plan.png" alt="上肢训练计划的动作顺序和组数" width="260"></td>
+    <td align="center"><img src="screenshots/v2/training.png" alt="查看当前组数并填写单只哑铃重量和次数" width="260"></td>
+    <td align="center"><img src="screenshots/v2/rest.png" alt="调整组间休息时间或撤销上一组" width="260"></td>
   </tr>
 </table>
 
-## 主要功能
+## 运行小程序
 
-- **动作库**：按动作名、器械或肌群搜索，并按训练部位与器械组合筛选。
-- **动作详情**：查看主要/次要肌群、动作步骤、注意事项、静态图和 GIF 演示；动图失败时回退到静态图并支持重试。
-- **云端收藏**：使用微信 OpenID 跨设备保存常练动作，并兼容旧版本地收藏迁移。
-- **训练计划**：新建、编辑和删除计划；筛选添加动作、调整顺序，并为每个动作设置组数。
-- **计划详情**：汇总动作数与总组数，按训练顺序展示动作，并可直接进入动作演示。
-- **微信分享**：所有页面支持分享给好友和朋友圈，分享入口统一回到动作库首页。
-- **异常处理**：覆盖空结果、无效动作、失效计划项、媒体加载失败和云服务异常状态。
-
-## 项目架构
-
-```text
-微信小程序
-├── data/exercises.js ───────────── 本地动作目录（列表、筛选、详情）
-├── 对象存储 ────────────────────── JPG / GIF 动作媒体
-└── wx.cloud.callContainer ──────── 云托管注入 X-WX-OPENID
-                                      │
-                                      ▼
-                              Spring Boot API
-                                      │
-                                      ▼
-                              MyBatis-Plus / MySQL
-                              ├── 用户收藏
-                              └── 训练计划
-```
-
-后端仍保留 MySQL 动作目录接口，便于独立调用；当前小程序的动作列表与详情使用本地数据，不请求这些目录接口。
-
-## 技术栈
-
-| 模块 | 技术与职责 |
-| --- | --- |
-| 微信小程序 | 原生 WXML、WXSS、JavaScript（CommonJS） |
-| 动作目录 | 本地 JSON / CommonJS，共 1324 条动作 |
-| 动作媒体 | HTTPS 对象存储，同时兼容 CloudBase `cloud://` fileID |
-| 后端 | JDK 21、Spring Boot 3.5.9、Maven |
-| 数据访问 | MyBatis-Plus 3.5.15、MySQL 5.7 |
-| 接口文档 | SpringDoc OpenAPI 2.8.9 / Swagger UI |
-| 部署 | 微信云托管、Docker 多阶段构建 |
-| 检查 | Node.js `assert` 脚本、JUnit 5、MockMvc、Mockito |
-
-## 快速开始
-
-### 1. 运行小程序
-
-准备 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html) 和一个可用的小程序 AppID：
+准备[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)和小程序 AppID。首次获取代码时执行以下命令。
 
 ```bash
 git clone https://github.com/lfm666/FitGuide.git
 cd FitGuide
 ```
 
-在微信开发者工具中导入 `fit-guide-miniprogram` 目录并编译。小程序没有 npm 依赖，无需执行 `npm install`；动作库、搜索筛选和详情页可直接使用。
+在微信开发者工具中导入 [fit-guide-miniprogram](fit-guide-miniprogram/) 目录，填写 AppID 后编译。仓库已包含中文动作目录，直接预览无需安装 npm 依赖、运行翻译脚本或部署旧版 Spring Boot 服务和 MySQL。图片和 GIF 通过 HTTPS 从腾讯云文件存储加载，需要网络连接。
 
-如需使用云端收藏与训练计划，还需要：
+## 主要功能
 
-1. 在 `fit-guide-miniprogram/utils/api.js` 中替换 `ENV_ID` 和 `SERVICE_NAME`。
-2. 初始化 MySQL 并部署 `fit-guide-backend`。
-3. 通过 `wx.cloud.callContainer` 请求后端，让云托管注入 `X-WX-OPENID`。
-4. 在微信公众平台配置动作媒体所在的合法下载域名。
+- **动作库**支持按动作名、器械和肌群搜索，也可组合筛选训练部位与器械。
+- **动作详情**支持切换动图与静态图、查看步骤和参与肌群，直接新建计划或加入已有计划。重复添加时可以更新组数。
+- **收藏**可在动作列表和详情页添加或取消，收藏列表只显示本机记录。
+- **训练计划**支持新建、编辑、排序动作和设置组数。每台设备最多保存 50 个计划，每个计划可选 1 至 50 个不同动作，每个动作可设 1 至 99 组。
+- **逐组训练**可随时查看演示或撤销上一组。中途返回计划页后，点「继续训练」可恢复进度。训练期间修改计划，下次新开训练时生效。
+- **分享**支持微信好友和朋友圈，分享入口指向动作库首页。
 
-### 2. 运行后端
+## 数据存放位置
 
-环境要求：JDK 21、Maven 3.9+、MySQL 5.7.18 或兼容版本。
-
-先创建 `fit_guide` 数据库，并在空库中执行 `fit-guide-backend/sql/init.sql`。然后启动服务：
-
-```powershell
-cd fit-guide-backend
-$env:MYSQL_ADDRESS='localhost:3306'
-$env:MYSQL_USERNAME='root'
-$env:MYSQL_PASSWORD='your-password'
-mvn spring-boot:run
-```
-
-本地默认监听 `http://localhost:19000`，Swagger UI 位于 `http://localhost:19000/swagger-ui.html`。
-
-已有数据库升级时按实际情况执行：
-
-- `sql/migrate-favorites-without-exercise.sql`：移除旧收藏表对动作表的外键。
-- `sql/add-training-plans.sql`：新增训练计划表。
-
-Docker 镜像通过 `fit-guide-backend/Dockerfile` 构建，容器内默认使用 `SERVER_PORT=8080`。
-
-### 运行配置
-
-| 配置 | 是否必填 | 说明 |
+| 内容 | 读取位置 | 更新方式 |
 | --- | --- | --- |
-| `MYSQL_ADDRESS` | 是 | MySQL 地址，例如 `localhost:3306` |
-| `MYSQL_USERNAME` | 是 | 数据库用户名 |
-| `MYSQL_PASSWORD` | 是 | 数据库密码 |
-| `SERVER_PORT` | 否 | 服务端口；本地配置默认 `19000`，Docker 默认 `8080` |
-| `ENV_ID` | 云功能必填 | `fit-guide-miniprogram/utils/api.js` 中的 CloudBase 环境 ID |
-| `SERVICE_NAME` | 云功能必填 | `fit-guide-miniprogram/utils/api.js` 中的云托管服务名 |
+| 动作名称、分类、肌群和步骤 | [小程序内置目录](fit-guide-miniprogram/data/exercises.js) | 重新生成目录并发布小程序 |
+| 收藏 | [本机存储](fit-guide-miniprogram/utils/favorites.js)中的 `favoriteExerciseIds` | 添加或取消收藏时写入动作 ID |
+| 训练计划 | [本机存储](fit-guide-miniprogram/utils/api.js)中的 `trainingPlans` | 保存计划 ID、名称、动作顺序和组数，最近保存的计划排在前面 |
+| 进行中的训练 | [运行内存](fit-guide-miniprogram/utils/workout.js) | 同一运行期间可从计划继续训练。结束训练、离开总结或小程序进程被回收后清除，不写入历史 |
+| JPG 和 GIF | 腾讯云文件存储 | [按原始相对路径上传](assets/exercises-dataset/README.md#更新图片和动图) |
 
-## API 概览
+收藏和计划通过动作 ID 关联目录。仅修改译名时请保留 ID，用户已有的记录就能显示新名称。
 
-所有接口统一返回 `{ code, message, data }`，成功状态码为 `00000`。
+### 从旧版切换到本机存储
 
-| 方法 | 路径 | 说明 | OpenID |
-| --- | --- | --- | --- |
-| `GET` | `/api/v1/catalog` | 获取动作目录，可按 `category`、`equipment` 筛选 | 不需要 |
-| `GET` | `/api/v1/catalog/categories` | 获取训练部位 | 不需要 |
-| `GET` | `/api/v1/catalog/equipments` | 获取器械列表 | 不需要 |
-| `GET` | `/api/v1/exercises/{id}` | 获取动作详情 | 不需要 |
-| `GET` | `/api/v1/favorites` | 获取当前用户收藏 ID | `X-WX-OPENID` |
-| `PUT` / `DELETE` | `/api/v1/favorites/{id}` | 收藏 / 取消收藏 | `X-WX-OPENID` |
-| `GET` / `POST` | `/api/v1/training-plans` | 查询 / 新建训练计划 | `X-WX-OPENID` |
-| `PUT` / `DELETE` | `/api/v1/training-plans/{id}` | 更新 / 删除训练计划 | `X-WX-OPENID` |
+旧版通过微信云托管和 MySQL 保存用户数据。仅在云端的收藏和计划不会自动迁移到手机。若还在使用旧版，停服前请备份数据，确认用户已切换到本机版。停用旧版服务时需保留图片所在的云环境、存储和读取权限。
 
-收藏与训练计划接口在生产环境中应由小程序通过云托管调用。本地调试接口时可手动设置 `X-WX-OPENID` 请求头。
+[旧版后端说明](fit-guide-backend/README.md)保留了独立启动方法、配置和 API。旧版 SQL 数据与[首版 60 个动作](assets/exercises.md)配套，当前小程序使用下面的 v3 目录。
 
-## 动作数据
+## 更新中文动作目录
 
-### 数据规模
+动作目录 v3 收录 1324 个动作和 7619 条步骤。全部动作都有按 ID 维护的中英文名称，其中 63 个动作单独校订了步骤。其余步骤以源数据的中文说明为基础，按器械、握法和训练术语统一用词。
 
-| 内容 | 数量 |
-| --- | ---: |
-| 中文动作 | 1324 |
-| 训练部位 | 10 |
-| 器械类型 | 28 |
-| JPG 图片 | 1324 |
-| GIF 演示 | 1324 |
+在仓库根目录使用 Node.js 18 或更高版本运行以下命令。macOS、Windows 和 Linux 使用同一组命令。
 
-### 数据流
-
-```text
-assets/exercises-dataset/data/exercises.json
-                │ 中文字段构建
-                ▼
-assets/exercises-dataset/data/exercises-zh.json
-                │ 复制为小程序数据源
-                ▼
-fit-guide-miniprogram/data/exercises.json
-                │ 校验并生成 CommonJS 模块
-                ▼
-fit-guide-miniprogram/data/exercises.js
+```bash
+node assets/exercises-dataset/scripts/build-exercises-zh.mjs --offline --refresh-names --sync
+node assets/exercises-dataset/scripts/test-exercises-zh.mjs
 ```
 
-更新动作数据：
+第一条命令离线生成[中文目录](assets/exercises-dataset/data/exercises-zh.json)，并同步为小程序的 [exercises.js](fit-guide-miniprogram/data/exercises.js)。第二条检查词表、典型译名、媒体路径以及小程序加载的数据与中文目录是否一致。
 
-```powershell
-node assets/exercises-dataset/scripts/build-exercises-zh.mjs
-Copy-Item assets/exercises-dataset/data/exercises-zh.json fit-guide-miniprogram/data/exercises.json
-Set-Location fit-guide-miniprogram
-node scripts/sync-exercises.js
+为控制主包体积，完整中文 JSON 保留在数据集目录，小程序只生成一份运行模块。图片和动图的公共路径各保存一次，加载时还原完整地址。修改译名请编辑[中英词表](assets/exercises-dataset/data/exercise-names.zh.json)。新增动作、校订步骤和切换媒体域名请参阅[动作数据维护指南](assets/exercises-dataset/README.md)。
+
+## 发布前检查
+
+从仓库根目录运行小程序检查。
+
+```bash
+node fit-guide-miniprogram/scripts/sync-exercises.js --check
+node fit-guide-miniprogram/scripts/check-media.js
+node fit-guide-miniprogram/scripts/test-api.js
+node fit-guide-miniprogram/scripts/test-favorites.js
+node fit-guide-miniprogram/scripts/test-training-plans.js
+node fit-guide-miniprogram/scripts/test-interactions.js
+node fit-guide-miniprogram/scripts/test-sharing.js
 ```
 
-`build-exercises-zh.mjs` 会映射部位、器械和肌群，并补全中文名称；翻译缺失名称时需要网络。不要直接编辑生成文件 `fit-guide-miniprogram/data/exercises.js`。
+训练计划测试会模拟本机空间不足，出现对应的保存失败日志属于预期行为。请确认脚本最后输出“检查通过”。
 
-发布动作目录新版本前，可检查 ID 和媒体身份是否稳定：
+在微信开发者工具中完整编译，打开「代码质量」并点击「重新扫描」，确认主包小于 1.5 MB。可在「详情 → 基本信息 → 代码依赖分析」查看文件占用。
 
-```powershell
-node scripts/check-exercise-id-stability.js data/exercises-bak.json data/exercises.json
-```
+自动化测试不请求腾讯云文件。发布前用微信体验版检查以下行为。
 
-## 项目检查
-
-小程序脚本使用 Node.js 标准库，不需要安装依赖：
-
-```powershell
-cd fit-guide-miniprogram
-node scripts/check-media.js
-node scripts/test-api.js
-node scripts/test-favorites.js
-node scripts/test-training-plans.js
-node scripts/test-sharing.js
-```
-
-后端检查：
-
-```powershell
-cd fit-guide-backend
-mvn test
-```
-
-`check-media.js` 只校验 2648 个媒体地址的格式与后缀，不访问远程资源。发布前仍需在真机验证图片、GIF、搜索筛选、收藏、训练计划和分享。
-
-## 目录结构
-
-```text
-FitGuide/
-├── assets/
-│   ├── exercises-dataset/        # 1324 条上游数据、媒体与中文构建脚本
-│   └── exercises/                # 首版 60 个动作的本地媒体集
-├── docs/                         # 首版产品设计与动作制作记录
-├── fit-guide-miniprogram/        # 微信原生小程序
-│   ├── data/                     # 动作 JSON 与生成的 CommonJS 数据
-│   ├── pages/                    # 动作库、详情、收藏、计划页面
-│   ├── scripts/                  # 数据同步和无依赖检查脚本
-│   ├── templates/                # 分享落地页模板
-│   └── utils/                    # API、筛选、收藏、媒体和分享逻辑
-├── fit-guide-backend/            # Spring Boot API
-│   ├── sql/                      # 初始化与增量迁移脚本
-│   └── src/                      # 目录、收藏、训练计划模块及测试
-├── screenshots/                  # README 应用截图
-└── README.md
-```
+- 搜索“过顶深蹲”，打开详情，检查 JPG 和 GIF 能否正常加载。
+- 收藏一个动作，创建训练计划并调整组数，重新打开小程序后确认修改仍在。
+- 完成一组后切到后台再返回，检查剩余休息时间。跨动作撤销一组，确认重量和次数恢复。
+- 验证取消收藏、编辑和删除计划，以及好友和朋友圈分享入口。
 
 ## 数据来源与版权
 
-- 数据集来源：[hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)
-- 来源项目代码与数据：MIT License
-- 媒体资源：© [GymVisual](https://gymvisual.com/)，保留所有权利
+数据集来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)，来源项目代码与数据采用 MIT License。媒体资源由 [GymVisual](https://gymvisual.com/) 保留所有权利，请在使用、分发或部署前确认授权要求。
 
-请在使用、分发或部署媒体资源前确认 GymVisual 的授权要求。训练内容仅供一般健身参考；如有伤病、疼痛或其他身体不适，请先咨询医生或专业教练。
+训练内容仅供一般健身参考。如有伤病、疼痛或其他身体不适，请先咨询医生或专业教练。

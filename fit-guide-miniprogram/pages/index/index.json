@@ -1,3 +1,4 @@
 {
-  "navigationBarTitleText": "健身动作指北"
+  "navigationBarTitleText": "健身动作指北",
+  "navigationStyle": "custom"
 }
